@@ -1,14 +1,19 @@
-import express from 'express'
-import cookieParser from 'cookie-parser'
-import authRouter from './routes/auth.route.js'
-
-const app = express()
-app.use(express.json())
-app.use(cookieParser())
+import express from "express";
+import cookieParser from "cookie-parser";
+import authRouter from "./routes/auth.route.js";
+import cors from "cors";
+const app = express();
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
+    origin: `http://localhost:5173`,
+    credentials: true,
+  }),
+);
 
 app.use("/api/auth", authRouter);
-
-
 
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
@@ -16,7 +21,4 @@ app.use((err, req, res, next) => {
   res.status(statusCode).json({ error: message });
 });
 
-export default app
-
-
-
+export default app;
