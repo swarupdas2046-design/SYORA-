@@ -17,7 +17,7 @@ const authMiddleware = async (req, res, next) => {
   } catch (error) {
     // if (error instanceof ApiError) return next(error);
     // return next(new ApiError("Invalid or expired token", 401));
-    next(error);
+    next(error)
   }
 };
 

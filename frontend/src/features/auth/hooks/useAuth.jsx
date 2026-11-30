@@ -14,21 +14,27 @@ const useAuth = () => {
   const handleRegister = async (userData) => {
     setLoading(true);
     const data = await registerApi(userData);
-    setUser(data.user);
+    console.log("Register User Data :--->",data);
+
+    setUser(data);
     setLoading(false);
   };
 
   const handleLogin = async (userData) => {
     setLoading(true);
     const data = await loginApi(userData);
-    setUser(data.user);
+    console.log("Login User Data :--->",data);
+    
+    setUser(data);
     setLoading(false);
   };
 
   const handleGetMe = async () => {
     setLoading(true);
-    const data = await getMeApi();
-    setUser(data.user);
+    const res = await getMeApi();
+    console.log("Current User Data :--->",res.data);
+    setUser(res.data);
+    
     setLoading(false);
   };
 
@@ -39,9 +45,9 @@ const useAuth = () => {
     setLoading(false);
   };
 
-    useEffect(() => {
-        handleGetMe();
-    }, [])
+    // useEffect(() => {
+    //     handleGetMe();
+    // }, [])
 
   return {
     user,

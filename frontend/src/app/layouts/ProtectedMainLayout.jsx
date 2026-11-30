@@ -1,22 +1,18 @@
-import React from 'react'
-import useAuth from '../../features/auth/hooks/useAuth';
+import React from "react";
+import useAuth from "../../features/auth/hooks/useAuth";
+import { Navigate, Outlet } from "react-router";
 
 const ProtectedMainLayout = () => {
+  const { user, loading } = useAuth();
 
-    const { user, loading } = useAuth();
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+  if (!user) {
+    return <Navigate to={'/'}/>
+  }
 
-    if (loading) {
-        return <div>Loading...</div>;
-    }
-    if (!user) {
-        return <div>You are not authorized to view this page. Please log in.</div>;
-    }
+  return <Outlet />;
+};
 
-    return (
-    <>
-        
-    </>
-  )
-}
-
-export default ProtectedMainLayout
+export default ProtectedMainLayout;

@@ -17,13 +17,12 @@ const Register = () => {
   });
 
   const onSubmit = async (data) => {
-    // Yahan apni register API call integrate kar sakte ho
     // await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    await handleRegister(data); // Yahan handleRegister function ko call kar rahe hain
+    await handleRegister(data); 
     // console.log("Register Data:", data);
     reset();
-    navigate("/dashboard"); // Successful registration ke baad dashboard page par redirect kar rahe hain
+    navigate("/dashboard"); 
   };
 
   return (

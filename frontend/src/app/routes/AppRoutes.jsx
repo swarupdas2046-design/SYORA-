@@ -4,30 +4,45 @@ const Login = lazy(() => import("../../features/auth/pages/Login"))
 const Register = lazy(() => import("../../features/auth/pages/Register"))
 const AuthLayouts = lazy(() => import("../layouts/AuthLayouts"))
 const App = lazy(() => import("../../App"))
-const AppRoutes = () => {
+const ProtectedMainLayout = lazy(()=> import("../layouts/ProtectedMainLayout"))
+const ProtectedAuthLayout = lazy(()=> import("../layouts/ProtectedAuthLayout"))
 
+const AppRoutes = () => {
     const allRoutes = createBrowserRouter([
         {
             path:"/dashboard",
-            element:<App/>,
+            element:<ProtectedMainLayout/>,
+            children:[
+                {
+                    path:"",
+                    element:<App/>
+                }
+            ]
         },
         {
             path:"/",
-            element:<AuthLayouts/>,
+            element:<ProtectedAuthLayout/>,
             children:[
-            {
-                path: "",
-                element: <Login />,
-            },
-            {
-                path: "register",
-                element: <Register />,
-            }
+                {
+                    path:"",
+                    element:<AuthLayouts/>,
+                    children:[
+                        {
+                            path: "",
+                            element: <Login />,
+                        },
+                        {
+                            path: "register",
+                            element: <Register />,
+                        }
+                    ]
+                }
             ]
+
         }
     ])
 
-    return <RouterProvider router={allRoutes} />
+    return <RouterProvider router={allRoutes}/>
 }
 
 export default AppRoutes
