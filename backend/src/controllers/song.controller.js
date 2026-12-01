@@ -34,7 +34,7 @@ export const songController = asyncHandler(async (req, res) => {
 export const getSongController = asyncHandler(async(req,res)=>{
     const {mood} = req.query;
 
-    const songs = await songModel.find({mood:mood})
+    const songs = await songModel.findOne({mood:mood})
 
     return res.status(200).json(new ApiResponse("Songs fetched successfully",songs))
 })

@@ -1,6 +1,36 @@
 @import "tailwindcss";
+
 html,
-body,#root {
-height: 100%;
-width: 100%,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+.player-range {
+  background: linear-gradient(
+    to right,
+    #c4b5fd var(--range-progress, 0%),
+    rgb(255 255 255 / 15%) var(--range-progress, 0%)
+  );
+}
+
+.player-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  appearance: none;
+  border: 0;
+  border-radius: 9999px;
+  background: #ddd2ff;
+  box-shadow: 0 0 0 3px rgb(196 181 253 / 15%);
+}
+
+.player-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: #ddd2ff;
+  box-shadow: 0 0 0 3px rgb(196 181 253 / 15%);
 }
