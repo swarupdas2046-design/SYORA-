@@ -50,13 +50,14 @@ export const detect = ({ videoRef, landmarkerRef, setExpression }) => {
     let currentExpression = "Neutral";
 
     if (smileLeft > 0.5 && smileRight > 0.5) {
-      currentExpression = "Happy 😄";
+      currentExpression = "happy";
     } else if (jawOpen > 0.2 && browUp > 0.2) {
-      currentExpression = "Surprised 😲";
+      currentExpression = "surprised";
     } else if (frownLeft > 0.0001 && frownRight > 0.0001) {
-      currentExpression = "Sad 😢";
+      currentExpression = "sad";
     }
 
     setExpression(currentExpression);
+    return currentExpression;
   }
 };
