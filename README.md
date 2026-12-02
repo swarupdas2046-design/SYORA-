@@ -8,4 +8,4 @@ Whether you're smiling, feeling low, or simply neutral, SYORA aims to connect yo
 
 **Your expressions. Your mood. Your music.** 💜
 
-## the website is underConstruction 🫠
+## the website is underConstruction 🫠. hopefully the next Day I will be able to finish it.
