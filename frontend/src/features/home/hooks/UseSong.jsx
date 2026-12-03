@@ -1,26 +1,12 @@
 import { useContext } from "react";
-import { SongContext } from "../../../context/SongProvider";
-import { SongApi } from "../services/SongApi";
+import { SongContext } from "../../../context/songContext";
 
+/**
+ * Convenience hook for accessing global music playback, queue, favorites,
+ * feedback, and session controls.
+ */
 const UseSong = () => {
-  const { song, setSong, loading, setLoading } = useContext(SongContext);
-
-  const handleGetSong = async ({ mood }) => {
-    setLoading(true);
-    try {
-        console.log("mood:--->",mood);
-        
-      const response = await SongApi({ mood });
-      console.log(response);
-      
-      setSong(response.data);
-      return response;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return { song, handleGetSong, loading };
+  return useContext(SongContext);
 };
 
 export default UseSong;

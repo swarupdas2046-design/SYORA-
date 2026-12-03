@@ -1,60 +1,89 @@
-import { useContext, useEffect } from "react";
-import { AuthContext } from "../../../context/AuthProvider";
+import { useContext } from "react";
+import { AuthContext } from "../../../context/authContext";
 import {
   getMeApi,
   loginApi,
   logoutApi,
   registerApi,
+  updateProfileApi,
 } from "../services/Authapi";
 
-
+/**
+ * Custom hook encapsulating SYORA authentication state and actions.
+ */
 const useAuth = () => {
-  const { user, setUser, loading, setLoading } = useContext(AuthContext);
+  const {
+    user,
+    setUser,
+    preferences,
+    setPreferences,
+    refreshPreferences,
+    loading,
+    setLoading,
+  } = useContext(AuthContext);
 
   const handleRegister = async (userData) => {
     setLoading(true);
-    const data = await registerApi(userData);
-    console.log("Register User Data :--->",data);
-
-    setUser(data);
-    setLoading(false);
+    try {
+      const response = await registerApi(userData);
+      setUser(response.data);
+      await refreshPreferences();
+      return response.data;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogin = async (userData) => {
     setLoading(true);
-    const data = await loginApi(userData);
-    console.log("Login User Data :--->",data);
-    
-    setUser(data);
-    setLoading(false);
+    try {
+      const response = await loginApi(userData);
+      setUser(response.data);
+      await refreshPreferences();
+      return response.data;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGetMe = async () => {
     setLoading(true);
-    const res = await getMeApi();
-    console.log("Current User Data :--->",res.data);
+    try {
+      const res = await getMeApi();
+      setUser(res.data);
+      return res.data;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateProfile = async (updates) => {
+    const res = await updateProfileApi(updates);
     setUser(res.data);
-    
-    setLoading(false);
+    return res.data;
   };
 
   const handleLogout = async () => {
     setLoading(true);
-    await logoutApi();
-    setUser(null);
-    setLoading(false);
+    try {
+      await logoutApi();
+      setUser(null);
+      setPreferences(null);
+    } finally {
+      setLoading(false);
+    }
   };
-
-    // useEffect(() => {
-    //     handleGetMe();
-    // }, [])
 
   return {
     user,
+    preferences,
+    setPreferences,
+    refreshPreferences,
     loading,
     handleRegister,
     handleLogin,
     handleGetMe,
+    handleUpdateProfile,
     handleLogout,
   };
 };

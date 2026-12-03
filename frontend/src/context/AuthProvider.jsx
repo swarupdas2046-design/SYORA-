@@ -1,30 +1,59 @@
-import { createContext, useEffect, useState } from "react"
-import { getMeApi } from "../features/auth/services/Authapi"
+import { useCallback, useEffect, useState } from "react";
+import { AuthContext } from "./authContext";
+import { getMeApi } from "../features/auth/services/Authapi";
+import { getPreferencesApi } from "../services/musicApi";
 
-export const AuthContext = createContext()
-const AuthProvider = ({children}) => {
+/**
+ * Provides authenticated user state and Personal Music DNA preferences
+ * across the entire SYORA React tree.
+ */
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [preferences, setPreferences] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-const [user, setUser] = useState(null)
-const [loading, setLoading] = useState(true)
+  const refreshPreferences = useCallback(async () => {
+    try {
+      const prefs = await getPreferencesApi();
+      setPreferences(prefs);
+      return prefs;
+    } catch {
+      return null;
+    }
+  }, []);
 
-useEffect(() => {
+  useEffect(() => {
     const fetchCurrentUser = async () => {
       try {
         const res = await getMeApi();
         setUser(res.data);
-      } catch (error) {
+        await refreshPreferences();
+      } catch {
         setUser(null);
+        setPreferences(null);
       } finally {
         setLoading(false);
       }
     };
 
     fetchCurrentUser();
-  }, []);
-    
-  return <AuthContext.Provider value={{user, setUser, loading, setLoading}}>
-    {children}
-    </AuthContext.Provider>
-}
+  }, [refreshPreferences]);
 
-export default AuthProvider
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        preferences,
+        setPreferences,
+        refreshPreferences,
+        loading,
+        setLoading,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export default AuthProvider;

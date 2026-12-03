@@ -1,23 +1,31 @@
 import jwt from "jsonwebtoken";
 import ApiError from "../utils/apiError.js";
-// import blacklistModel from "../models/blacklisted.model.js";
-import redis from "../config/cache.js";
+import { isTokenBlacklisted } from "../config/cache.js";
 
+/**
+ * Protects private API endpoints by verifying the HttpOnly JWT cookie
+ * and checking that the token has not been invalidated via logout.
+ */
 const authMiddleware = async (req, res, next) => {
   try {
     const token = req.cookies?.token;
-    if (!token) throw new ApiError("Authentication required", 401);
+    if (!token) {
+      throw new ApiError("Authentication required. Please log in.", 401);
+    }
 
-    // await blacklistModel.findOne({ token });
-    const isBlackListedToken = await redis.get(token)
-    if (isBlackListedToken) throw new ApiError("Token is blacklisted", 401);
+    const blacklisted = await isTokenBlacklisted(token);
+    if (blacklisted) {
+      throw new ApiError("Session expired. Please log in again.", 401);
+    }
 
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch (error) {
-    // if (error instanceof ApiError) return next(error);
-    // return next(new ApiError("Invalid or expired token", 401));
-    next(error)
+    if (error instanceof ApiError) {
+      return next(error);
+    }
+    // Convert JWT verification errors into clear 401 responses without leaking details
+    return next(new ApiError("Invalid or expired session. Please log in again.", 401));
   }
 };
 

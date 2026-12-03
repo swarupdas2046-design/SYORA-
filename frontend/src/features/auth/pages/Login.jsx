@@ -1,153 +1,182 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import SyoraLogo from "../../../components/SyoraLogo";
+import { getApiErrorMessage } from "../../../services/apiClient";
 import useAuth from "../hooks/useAuth";
 
+/**
+ * Login page matching SYORA's Warm Minimalism design system.
+ * Supports email/password validation, password visibility toggle,
+ * Remember Me (30-day session), and return-to-intended-URL navigation.
+ */
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { handleLogin } = useAuth();
+
   const [showPassword, setShowPassword] = useState(false);
-  const {handleLogin} = useAuth(); // Yahan apna custom hook useAuth ko integrate kar sakte ho
+  const [serverError, setServerError] = useState("");
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset,
   } = useForm({
-    mode: "onChange",
+    mode: "onTouched",
+    defaultValues: {
+      email: "",
+      password: "",
+      rememberMe: false,
+    },
   });
 
+  const redirectTo = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ""}`
+    : "/home";
+
   const onSubmit = async (data) => {
-    // Yahan apni API call integrate kar sakte ho
-    // await new Promise((resolve) => setTimeout(resolve, 1000));
-    await handleLogin(data); // Yahan handleLogin function ko call kar rahe hain
-    console.log("Login Data:", data);
-    reset();
-    navigate("/dashboard"); // Successful login ke baad dashboard page par redirect kar rahe hain
+    setServerError("");
+    try {
+      await handleLogin(data);
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, "Unable to sign in. Please check your credentials."));
+    }
   };
 
   return (
-    <div className="min-h-screen w-full bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-sm bg-zinc-900/70 backdrop-blur-md border border-zinc-800/80 rounded-2xl p-7 shadow-xl">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-xl font-semibold tracking-tight text-white">
-            Welcome back
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Apne account mein sign in karne ke liye details dalein
-          </p>
+    <div>
+      <div className="mb-7 hidden lg:block">
+        <SyoraLogo />
+      </div>
+
+      <div className="mb-7">
+        <h2 className="text-3xl font-bold tracking-tight text-[#20251F]">
+          Welcome back
+        </h2>
+        <p className="mt-2 text-sm text-[#73856A]">
+          Sign in to reconnect with your mood profile and personal soundscapes.
+        </p>
+      </div>
+
+      {serverError && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-[#C18B54]/40 bg-[#C18B54]/10 px-4 py-3 text-sm text-[#7a4b1e]"
+        >
+          {serverError}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <div>
+          <label
+            htmlFor="login-email"
+            className="mb-1.5 block text-xs font-semibold text-[#20251F]"
+          >
+            Email address
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@domain.com"
+            className={`w-full rounded-xl border bg-[#EEEAE0]/70 px-4 py-3 text-sm text-[#20251F] placeholder-[#73856A] outline-none transition ${
+              errors.email
+                ? "border-[#b85035] focus:border-[#b85035]"
+                : "border-[#E3DFD5] focus:border-[#314C3B] focus:bg-white"
+            }`}
+            {...register("email", {
+              required: "Email address is required",
+              pattern: {
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: "Please enter a valid email address",
+              },
+            })}
+          />
+          {errors.email && (
+            <p className="mt-1.5 text-xs text-[#b85035]">{errors.email.message}</p>
+          )}
         </div>
 
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-4"
-          noValidate
-        >
-          {/* Email Field */}
-          <div>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
             <label
-              htmlFor="email"
-              className="block text-xs font-medium text-zinc-300 mb-1.5"
+              htmlFor="login-password"
+              className="block text-xs font-semibold text-[#20251F]"
             >
-              Email address
+              Password
             </label>
+            <Link
+              to="/forgot-password"
+              className="text-xs font-medium text-[#314C3B] hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          <div className="relative">
             <input
-              id="email"
-              type="email"
-              placeholder="name@example.com"
-              className={`w-full px-3.5 py-2.5 text-sm bg-zinc-950/60 border rounded-lg text-zinc-100 placeholder-zinc-500 outline-none transition-colors ${
-                errors.email
-                  ? "border-red-500/80 focus:border-red-500"
-                  : "border-zinc-800 focus:border-zinc-600"
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              className={`w-full rounded-xl border bg-[#EEEAE0]/70 px-4 py-3 pr-16 text-sm text-[#20251F] placeholder-[#73856A] outline-none transition ${
+                errors.password
+                  ? "border-[#b85035] focus:border-[#b85035]"
+                  : "border-[#E3DFD5] focus:border-[#314C3B] focus:bg-white"
               }`}
-              {...register("email", {
-                required: "Email zaroori hai",
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: "Valid email address dalein",
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 6,
+                  message: "Password must be at least 6 characters",
                 },
               })}
             />
-            {errors.email && (
-              <p className="text-xs text-red-400 mt-1.5">
-                {errors.email.message}
-              </p>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-semibold text-[#73856A] hover:text-[#20251F] cursor-pointer"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
           </div>
 
-          {/* Password Field */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="password"
-                className="block text-xs font-medium text-zinc-300"
-              >
-                Password
-              </label>
-              <a
-                href="#forgot-password"
-                className="text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
-              >
-                Forgot password?
-              </a>
-            </div>
+          {errors.password && (
+            <p className="mt-1.5 text-xs text-[#b85035]">{errors.password.message}</p>
+          )}
+        </div>
 
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                className={`w-full px-3.5 py-2.5 pr-14 text-sm bg-zinc-950/60 border rounded-lg text-zinc-100 placeholder-zinc-500 outline-none transition-colors ${
-                  errors.password
-                    ? "border-red-500/80 focus:border-red-500"
-                    : "border-zinc-800 focus:border-zinc-600"
-                }`}
-                {...register("password", {
-                  required: "Password zaroori hai",
-                  minLength: {
-                    value: 6,
-                    message: "Kam se kam 6 characters hone chahiye",
-                  },
-                })}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
+        <label className="flex items-center gap-2.5 text-xs text-[#20251F]/80 cursor-pointer">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-[#E3DFD5] accent-[#314C3B]"
+            {...register("rememberMe")}
+          />
+          <span>Remember me for 30 days</span>
+        </label>
 
-            {errors.password && (
-              <p className="text-xs text-red-400 mt-1.5">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full rounded-xl bg-[#314C3B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24392C] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+        >
+          {isSubmitting ? "Signing in…" : "Log in →"}
+        </button>
+      </form>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full mt-2 py-2.5 px-4 bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm rounded-lg transition-colors cursor-pointer"
-          >
-            {isSubmitting ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-
-        {/* Footer */}
-        <p className="text-xs text-center text-zinc-400 mt-6">
-          Don't have an account?{" "}
-          <span
-            onClick={() => navigate("/register")}
-            className="text-zinc-200 hover:underline font-medium cursor-pointer"
-          >
-            Sign up
-          </span>
-        </p>
-      </div>
+      <p className="mt-7 text-center text-xs text-[#73856A]">
+        New to SYORA?{" "}
+        <Link
+          to="/register"
+          state={location.state}
+          className="font-semibold text-[#314C3B] hover:underline"
+        >
+          Create Account
+        </Link>
+      </p>
     </div>
   );
 };

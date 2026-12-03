@@ -1,18 +1,47 @@
 @import "tailwindcss";
 
+/* Comfortable reading typography scale for SYORA (gentle +1px step-up on small/body text) */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65rem;
+}
+
+/* SYORA Warm Minimalism + Modern Editorial Design Tokens */
+:root {
+  --syora-ivory: #f7f5ef;
+  --syora-sand: #eeeae0;
+  --syora-charcoal: #20251f;
+  --syora-forest: #314c3b;
+  --syora-forest-deep: #24392c;
+  --syora-moss: #73856a;
+  --syora-amber: #c18b54;
+  --syora-border: #e3dfd5;
+  --syora-dark: #171c18;
+  --syora-white: #ffffff;
+}
+
 html,
 body,
 #root {
   min-height: 100%;
   width: 100%;
   margin: 0;
+  background-color: var(--syora-ivory);
+  color: var(--syora-charcoal);
+  font-family: "Manrope", "Inter", "DM Sans", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
 }
 
+/* Persistent dark music player range bar (Muted Amber accent) */
 .player-range {
   background: linear-gradient(
     to right,
-    #c4b5fd var(--range-progress, 0%),
-    rgb(255 255 255 / 15%) var(--range-progress, 0%)
+    #c18b54 var(--range-progress, 0%),
+    rgb(255 255 255 / 18%) var(--range-progress, 0%)
   );
 }
 
@@ -22,8 +51,9 @@ body,
   appearance: none;
   border: 0;
   border-radius: 9999px;
-  background: #ddd2ff;
-  box-shadow: 0 0 0 3px rgb(196 181 253 / 15%);
+  background: #f7f5ef;
+  box-shadow: 0 0 0 3px rgb(193 139 84 / 28%);
+  cursor: pointer;
 }
 
 .player-range::-moz-range-thumb {
@@ -31,6 +61,37 @@ body,
   height: 12px;
   border: 0;
   border-radius: 9999px;
-  background: #ddd2ff;
-  box-shadow: 0 0 0 3px rgb(196 181 253 / 15%);
+  background: #f7f5ef;
+  box-shadow: 0 0 0 3px rgb(193 139 84 / 28%);
+  cursor: pointer;
+}
+
+/* Vibe Intensity 0-100 slider (Forest Green accent) */
+.intensity-range {
+  background: linear-gradient(
+    to right,
+    #314c3b var(--range-progress, 50%),
+    #e3dfd5 var(--range-progress, 50%)
+  );
+}
+
+.intensity-range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  appearance: none;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  background: #314c3b;
+  box-shadow: 0 2px 6px rgb(32 37 31 / 20%);
+  cursor: pointer;
+}
+
+.intensity-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  background: #314c3b;
+  box-shadow: 0 2px 6px rgb(32 37 31 / 20%);
+  cursor: pointer;
 }

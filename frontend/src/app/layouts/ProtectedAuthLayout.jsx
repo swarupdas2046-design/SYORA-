@@ -1,16 +1,27 @@
+import { Navigate, Outlet, useLocation } from "react-router";
 import useAuth from "../../features/auth/hooks/useAuth";
-import { Navigate, Outlet } from "react-router";
 
+/**
+ * Prevents already-authenticated users from seeing login/register screens.
+ * Redirects to their original intended destination if present, or `/home`.
+ */
 const ProtectedAuthLayout = () => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F5EF] text-[#20251F]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#314C3B] border-t-transparent" />
+      </div>
+    );
   }
 
-  // Agar user already logged-in hai, toh login/register page mat dikhao
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    const destination = location.state?.from?.pathname
+      ? `${location.state.from.pathname}${location.state.from.search || ""}`
+      : "/home";
+    return <Navigate to={destination} replace />;
   }
 
   return <Outlet />;

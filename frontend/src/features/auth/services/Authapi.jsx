@@ -1,44 +1,49 @@
-import axios from 'axios'
+import apiClient from "../../../services/apiClient";
 
-const apiInstance = axios.create({
-    baseURL: 'http://localhost:3000/api',
-    withCredentials:true
-})
-
-// apiInstance.interceptors.response.use(
-//     (response) => response,
-//     (error) => {
-//         if (error.response && error.response.status === 401) {
-//             // Handle unauthorized error (e.g., redirect to login page)
-//             console.error('Unauthorized access. Redirecting to login page.');
-//             // You can use a router to redirect to the login page
-//             // For example, if you're using React Router:
-//             // window.location.href = '/login';
-//         }
-//         return Promise.reject(error);
-//     }
-// )
-
+/**
+ * Registers a new SYORA account and receives an HttpOnly session cookie.
+ */
 export const registerApi = async (userdata) => {
-    const response = await apiInstance.post('/auth/register', userdata)
-    // console.log("RegisterUser Data:---->",response.data);
-    
-    return response.data
-}
+  const response = await apiClient.post("/auth/register", userdata);
+  return response.data;
+};
 
+/**
+ * Logs in an existing user and optionally requests a 30-day session cookie.
+ */
 export const loginApi = async (userdata) => {
-    const response = await apiInstance.post('/auth/login', userdata)
-    // console.log("LoginUser Data:---->",response.data);
-    
-    return response.data
-}
+  const response = await apiClient.post("/auth/login", userdata);
+  return response.data;
+};
 
+/**
+ * Clears the HttpOnly session cookie and blacklists the active JWT.
+ */
 export const logoutApi = async () => {
-    const response = await apiInstance.get('/auth/logout')
-    return response.data 
-}
+  const response = await apiClient.post("/auth/logout");
+  return response.data;
+};
 
+/**
+ * Retrieves the currently authenticated user profile from `/api/auth/get-me`.
+ */
 export const getMeApi = async () => {
-    const response = await apiInstance.get('/auth/get-me')
-    return response.data
-}
+  const response = await apiClient.get("/auth/get-me");
+  return response.data;
+};
+
+/**
+ * Updates editable profile details (`name`, `bio`, `listenerLabel`).
+ */
+export const updateProfileApi = async (updates) => {
+  const response = await apiClient.patch("/auth/profile", updates);
+  return response.data;
+};
+
+/**
+ * Submits a password recovery request to the backend.
+ */
+export const forgotPasswordApi = async (email) => {
+  const response = await apiClient.post("/auth/forgot-password", { email });
+  return response.data;
+};
