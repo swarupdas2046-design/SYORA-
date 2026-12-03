@@ -47,7 +47,7 @@ export const detect = ({ videoRef, landmarkerRef, setExpression }) => {
 
     console.log(getScore("mouthFrownLeft"));
 
-    let currentExpression = "Neutral";
+    let currentExpression = "neutral";
 
     if (smileLeft > 0.5 && smileRight > 0.5) {
       currentExpression = "happy";

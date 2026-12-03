@@ -6,7 +6,7 @@ const storage = multer.memoryStorage()
 const sendCloud = multer({
     storage,
     limits:{
-        fileSize:1024 * 1024 * 10   // 10MB
+        fileSize:1024 * 1024 * 10.5   // 10MB
     }
 })
 
